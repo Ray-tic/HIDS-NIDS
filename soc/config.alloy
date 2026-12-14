@@ -1,0 +1,60 @@
+// --- Logs : Suricata eve.json ---
+local.file_match "suricata_eve" {
+  path_targets = [{"__path__" = "/var/log/suricata/eve.json", "job" = "suricata"}]
+}
+
+loki.source.file "suricata_eve" {
+  targets    = local.file_match.suricata_eve.targets
+  forward_to = [loki.write.grafanacloud.receiver]
+}
+
+// --- Logs : syslog des routeurs (fichier texte) ---
+local.file_match "routeurs" {
+  path_targets = [{"__path__" = "/var/log/routeurs.log", "job" = "routeurs"}]
+}
+
+loki.source.file "routeurs" {
+  targets    = local.file_match.routeurs.targets
+  forward_to = [loki.write.grafanacloud.receiver]
+}
+
+loki.write "grafanacloud" {
+  endpoint {
+    url = "https://logs-prod-051-prod-eu-west-8.aws-eu-west-3-0.grafana.net/loki/api/v1/push"
+    basic_auth {
+      username = "1909341"
+      password = "VOTRE_TOKEN_GRAFANA_ICI"
+    }
+  }
+}
+
+// --- Métriques SNMP des routeurs ---
+prometheus.exporter.snmp "routeurs" {
+  config_file = "/etc/alloy/snmp_modules.yml"
+
+  target "r1" {
+    address = "192.168.171.2"
+    module  = "if_mib"
+    auth    = "grs2026_auth"
+  }
+  target "r3" {
+    address = "10.255.0.3"
+    module  = "if_mib"
+    auth    = "grs2026_auth"
+  }
+}
+
+prometheus.scrape "snmp_scrape" {
+  targets    = prometheus.exporter.snmp.routeurs.targets
+  forward_to = [prometheus.remote_write.grafanacloud.receiver]
+}
+
+prometheus.remote_write "grafanacloud" {
+  endpoint {
+    url = "https://prometheus-prod-76-prod-eu-west-8.aws-eu-west-3-0.grafana.net/api/prom/push"
+    basic_auth {
+      username = "3827347"
+      password = "VOTRE_TOKEN_GRAFANA_ICI"
+    }
+  }
+}

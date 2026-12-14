@@ -1,0 +1,26 @@
+cd "$env:USERPROFILE\Documents\HIDS-NIDS"
+@"
+# Secrets et credentials
+*.env
+*secret*
+*token*
+
+# Captures d'écran de debug (garde-les localement si besoin pour le rapport)
+*.png
+*.jpg
+
+# Exports de logs volumineux
+eve.json
+*.pcap
+fast.log
+
+# Fichiers temporaires Windows / éditeurs
+Thumbs.db
+desktop.ini
+.vscode/
+*.tmp
+
+# Archives
+*.zip
+*.tar.gz
+"@ | Out-File -Encoding utf8 .gitignore
